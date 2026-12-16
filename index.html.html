@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma famille — игра по французскому</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{--ink:#29345c;--pink:#ff78a8;--blue:#6bc8f5;--yellow:#ffd86b;--mint:#80dfc0;--purple:#a58bfa;--paper:#fffdf8}
+*{box-sizing:border-box}body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#d9f4ff,#fbe1f0 48%,#fff0c9);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+.shell{max-width:1050px;margin:auto;padding:22px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.logo{font-weight:900;font-size:19px;background:white;padding:10px 16px;border-radius:20px;box-shadow:0 5px 0 #d9d8ec}
+.pill{background:#ffffffb8;border:2px solid white;padding:9px 14px;border-radius:18px;font-weight:800}
+.hero{text-align:center;padding:22px 12px 18px}
+.kicker{font-size:13px;font-weight:900;letter-spacing:2px;color:#7866c5;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:10px 0;color:#5145a1;text-shadow:3px 4px 0 #fff}
+.hero p{font-size:18px;margin:12px auto;max-width:620px}
+.family-banner{display:flex;justify-content:center;align-items:end;gap:5px;margin:14px auto 0;max-width:560px}
+.family-banner .person{font-size:clamp(38px,7vw,62px);filter:drop-shadow(0 5px 2px #8a75aa33);animation:bob 2.5s ease-in-out infinite}
+.family-banner .person:nth-child(2n){animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px 0 20px}
+.tab{padding:12px 20px;border-radius:16px;background:#ffffffa8;color:var(--ink);font-weight:900;border:2px solid white}
+.tab.active{background:#6658c5;color:white;box-shadow:0 5px 0 #443b91}
+.panel{background:var(--paper);border:4px solid white;border-radius:28px;padding:clamp(17px,4vw,30px);box-shadow:0 12px 30px #655b9130}
+.panel h2{margin:0 0 8px;font-size:28px;color:#594db0}
+.intro{color:#69708e;margin:0 0 18px}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.vocab{background:#f1f0ff;border-radius:20px;padding:12px;text-align:center;border:2px solid #e6e2ff}
+.vocab:nth-child(3n+2){background:#fff0f5;border-color:#ffe0eb}.vocab:nth-child(3n){background:#eafaf5;border-color:#d6f4e9}
+.art{width:100%;height:112px;display:block;margin:auto}
+.word{font-size:21px;font-weight:900;color:#4f469e}.translation{font-size:14px;color:#747b99;font-weight:700}
+.tip{margin-top:17px;background:#fff6d9;border:2px dashed #f3cf69;border-radius:18px;padding:14px 16px;font-weight:700}
+.primary{background:linear-gradient(135deg,#ff78a8,#f15f9b);color:white;padding:14px 24px;border-radius:17px;font-weight:900;box-shadow:0 5px 0 #c9477c;display:inline-block}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #c9477c}
+.center{text-align:center;margin-top:20px}
+.progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;font-weight:900}
+.track{height:13px;background:#eeeafb;border-radius:20px;overflow:hidden;flex:1}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#78d9b8,#65bdf4);border-radius:20px;transition:width .3s}
+.qtitle{font-size:clamp(22px,4vw,30px);font-weight:900;margin:6px 0 15px}
+.question-art{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
+.person-card{width:150px;background:#f4f1ff;border:3px solid #e4defe;border-radius:20px;padding:8px;text-align:center}
+.person-card .art{height:135px}.person-card strong{font-size:19px}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px}
+.answer{background:#f0f5ff;border:2px solid #dce8ff;color:#34416d;border-radius:16px;padding:13px;font-weight:900;font-size:17px;transition:.15s}
+.answer:hover{transform:translateY(-2px);border-color:#9bbdf9}
+.answer.correct{background:#dff8ed;border-color:#61c99b}.answer.wrong{background:#ffe5eb;border-color:#f18ca8}
+.feedback{margin-top:15px;padding:13px 16px;border-radius:15px;font-weight:800;display:none}
+.feedback.show{display:block}.feedback.good{background:#e0f8ed;color:#19734e}.feedback.bad{background:#fff0d6;color:#885c15}
+.next{display:none;margin-top:16px;background:#6658c5;color:white;padding:12px 22px;border-radius:15px;font-weight:900}
+.result{text-align:center;padding:18px 5px}.big-score{font-size:58px;font-weight:900;color:#6254c2}
+.stars{font-size:35px;letter-spacing:5px}.result p{font-size:18px}
+.hidden{display:none!important}
+.footer{text-align:center;color:#6d7291;font-size:13px;margin:18px 0}
+@media(max-width:520px){.top{align-items:flex-start}.logo{font-size:15px}.pill{font-size:13px}.family-banner{gap:0}.person-card{width:125px}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <div class="top"><div class="logo">✨ Французский клуб</div><div class="pill">🇫🇷 Уровень A1 · 4 класс</div></div>
+ <header class="hero">
+  <div class="kicker">Bienvenue chez nous !</div>
+  <h1>Ma famille</h1>
+  <p>Давай познакомимся с семьёй по-французски! Сначала изучи слова, а потом помоги героям пройти задания 💗</p>
+  <div class="family-banner"><span class="person">👩🏻</span><span class="person">👨🏻</span><span class="person">👧🏻</span><span class="person">👦🏻</span><span class="person">👵🏻</span><span class="person">👴🏻</span></div>
+ </header>
+ <nav class="tabs">
+  <button class="tab active" id="theoryTab" onclick="showTheory()">📚 Учим слова</button>
+  <button class="tab" id="gameTab" onclick="startGame()">🎮 Играть</button>
+ </nav>
+ <section class="panel" id="theory">
+  <h2>📚 Ma famille — моя семья</h2>
+  <p class="intro">Посмотри на картинки и запомни, как называются члены семьи.</p>
+  <div class="vocab-grid" id="vocab"></div>
+  <div class="tip">💡 Запомни! <b>Mon</b> — мой, <b>ma</b> — моя. Например: <i>mon père</i> — мой папа, <i>ma mère</i> — моя мама. А <b>mes</b> — мои: <i>mes parents</i> — мои родители.</div>
+  <div class="center"><button class="primary" onclick="startGame()">Я готов(а)! Начать игру 🚀</button></div>
+ </section>
+ <section class="panel hidden" id="game">
+  <div class="progress-row"><span id="counter">Вопрос 1 из 8</span><div class="track"><div class="fill" id="progress"></div></div><span id="score">⭐ 0</span></div>
+  <div id="questionArea"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next" id="nextBtn" onclick="nextQuestion()">Дальше ➜</button>
+ </section>
+ <section class="panel hidden result" id="result"></section>
+ <div class="footer">Bon travail ! Ты большой молодец! 🌈</div>
+</div>
+<script>
+const people=[
+ {fr:'la mère',ru:'мама',emoji:'👩🏻',hair:'#5b382e',shirt:'#ff83ad'},
+ {fr:'le père',ru:'папа',emoji:'👨🏻',hair:'#49352d',shirt:'#69bdf2'},
+ {fr:'la sœur',ru:'сестра',emoji:'👧🏻',hair:'#8b5136',shirt:'#b39af8'},
+ {fr:'le frère',ru:'брат',emoji:'👦🏻',hair:'#68452f',shirt:'#78d9b8'},
+ {fr:'la grand-mère',ru:'бабушка',emoji:'👵🏻',hair:'#b9b9c9',shirt:'#f6bd68'},
+ {fr:'le grand-père',ru:'дедушка',emoji:'👴🏻',hair:'#b7bac7',shirt:'#91a9e8'},
+ {fr:'les parents',ru:'родители',emoji:'👨🏻‍🤝‍👩🏻',hair:'#68452f',shirt:'#f49abb'},
+ {fr:'la famille',ru:'семья',emoji:'👨‍👩‍👧‍👦',hair:'#68452f',shirt:'#9c8cf0'}
+];
+function portrait(p){
+ return `<svg class="art" viewBox="0 0 140 120" role="img" aria-label="${p.ru}">
+ <ellipse cx="70" cy="111" rx="43" ry="7" fill="#d8d5ed"/>
+ <path d="M25 112 Q29 74 70 73 Q111 74 115 112Z" fill="${p.shirt}"/>
+ <path d="M48 51 Q42 14 70 13 Q100 13 93 54 L89 78 Q70 91 51 77Z" fill="${p.hair}"/>
+ <ellipse cx="70" cy="49" rx="25" ry="30" fill="#ffd7b8"/>
+ <path d="M45 43 Q44 12 70 12 Q97 12 95 43 Q83 28 70 29 Q55 29 45 43Z" fill="${p.hair}"/>
+ <circle cx="61" cy="49" r="2.5" fill="#433b4f"/><circle cx="79" cy="49" r="2.5" fill="#433b4f"/>
+ <path d="M64 62 Q70 68 77 62" fill="none" stroke="#d56d79" stroke-width="2.5" stroke-linecap="round"/>
+ <circle cx="51" cy="57" r="5" fill="#f5a2a4" opacity=".55"/><circle cx="89" cy="57" r="5" fill="#f5a2a4" opacity=".55"/>
+ <path d="M54 82 Q70 94 86 82" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ </svg>`;
+}
+function card(p){return `<div class="vocab">${portrait(p)}<div class="word">${p.fr}</div><div class="translation">${p.ru}</div></div>`}
+document.getElementById('vocab').innerHTML=people.map(card).join('');
+const questions=[
+ {q:'Кто изображён на картинке?',p:[0],opts:['la mère','le père','la sœur'],a:'la mère',why:'La mère — это мама.'},
+ {q:'Как по-французски сказать «папа»?',p:[1],opts:['le frère','le père','le grand-père'],a:'le père',why:'Le père — папа.'},
+ {q:'Выбери правильное слово: «сестра».',p:[2],opts:['la sœur','la mère','la grand-mère'],a:'la sœur',why:'La sœur — сестра.'},
+ {q:'Кто это? Выбери французское слово.',p:[3],opts:['le père','le frère','le grand-père'],a:'le frère',why:'Le frère — брат.'},
+ {q:'Как называется бабушка?',p:[4],opts:['la mère','la grand-mère','la sœur'],a:'la grand-mère',why:'La grand-mère — бабушка.'},
+ {q:'А это кто?',p:[5],opts:['le grand-père','le père','le frère'],a:'le grand-père',why:'Le grand-père — дедушка.'},
+ {q:'Выбери перевод выражения «mes parents».',p:[6],opts:['мои родители','мои друзья','мои бабушка и дедушка'],a:'мои родители',why:'Mes parents — мои родители.'},
+ {q:'Как по-французски будет «моя семья»?',p:[7],opts:['mon frère','ma famille','mes parents'],a:'ma famille',why:'Ma famille — моя семья. Отличная работа!'}
+];
+let index=0,points=0,locked=false;
+function showTheory(){
+ document.getElementById('theory').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.add('hidden');
+ document.getElementById('theoryTab').classList.add('active');document.getElementById('gameTab').classList.remove('active');
+}
+function startGame(){
+ index=0;points=0;document.getElementById('theory').classList.add('hidden');document.getElementById('result').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
+ document.getElementById('gameTab').classList.add('active');document.getElementById('theoryTab').classList.remove('active');renderQuestion();
+}
+function renderQuestion(){
+ locked=false;let q=questions[index];
+ document.getElementById('counter').textContent=`Вопрос ${index+1} из ${questions.length}`;
+ document.getElementById('score').textContent=`⭐ ${points}`;
+ document.getElementById('progress').style.width=`${index/questions.length*100}%`;
+ document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';
+ document.getElementById('nextBtn').style.display='none';
+ document.getElementById('questionArea').innerHTML=`<div class="qtitle">${q.q}</div><div class="question-art">${q.p.map(i=>`<div class="person-card">${portrait(people[i])}<strong>${i===6?'👨‍👩‍👧‍👦':i===7?'👨‍👩‍👧‍👦':''}</strong></div>`).join('')}</div><div class="answers">${q.opts.map((o,i)=>`<button class="answer" onclick="choose(${i})">${o}</button>`).join('')}</div>`;
+}
+function choose(n){
+ if(locked)return;locked=true;let q=questions[index],chosen=q.opts[n],correct=chosen===q.a;
+ if(correct)points++;
+ document.querySelectorAll('.answer').forEach((b,i)=>{if(q.opts[i]===q.a)b.classList.add('correct');else if(i===n)b.classList.add('wrong');b.disabled=true});
+ let f=document.getElementById('feedback');f.className='feedback show '+(correct?'good':'bad');f.textContent=(correct?'🎉 Правильно! ':'🌟 Почти! Правильный ответ: '+q.a+'. ')+q.why;
+ document.getElementById('score').textContent=`⭐ ${points}`;document.getElementById('nextBtn').style.display='inline-block';document.getElementById('nextBtn').textContent=index===questions.length-1?'Узнать результат 🏆':'Следующий вопрос ➜';
+}
+function nextQuestion(){if(!locked)return;index++;if(index<questions.length)renderQuestion();else finish();}
+function finish(){
+ document.getElementById('game').classList.add('hidden');let r=document.getElementById('result');r.classList.remove('hidden');
+ let msg=points===8?'Incroyable ! Ты настоящий знаток семьи!':points>=6?'Très bien ! Отличный результат!':points>=4?'Bon travail ! Ты хорошо справился(ась)!':'Продолжай тренироваться — у тебя всё получится!';
+ let stars=points>=7?'🌟🌟🌟':points>=5?'🌟🌟':'🌟';
+ r.innerHTML=`<div class="kicker">Résultat</div><h2>Игра окончена!</h2><div class="stars">${stars}</div><div class="big-score">${points} / 8</div><p><b>${msg}</b></p><p>Ты повторил(а) слова о семье на французском языке.</p><button class="primary" onclick="startGame()">Сыграть ещё раз 🔁</button> <button class="tab" onclick="showTheory()">Повторить слова 📚</button>`;
+ document.getElementById('progress').style.width='100%';
+}
+</script>
+</body>
+</html>
